@@ -1,0 +1,5 @@
+aws_region     = "ap-south-1"
+environment    = "dev"
+project_name   = "terraform-demo"
+instance_type  = "t3.micro"
+admin_password = "DemoPassword123!"
