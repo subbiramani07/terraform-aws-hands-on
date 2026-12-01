@@ -1,0 +1,40 @@
+  vi variables.tf
+   31  vi backend.tf
+   32  vi outputs.tf
+   33  cat variables.tf 
+   34  vi terraform.tfvars
+   35  terraform fmt
+   36  aws sts get-caller-identity
+   37  ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+   38  BUCKET_NAME="terraform-state-${ACCOUNT_ID}-ap-south-1"
+   39  echo "$BUCKET_NAME"
+   40  aws s3api create-bucket   --bucket "$BUCKET_NAME"   --region ap-south-1   --create-bucket-configuration LocationConstraint=ap-south-1
+   41  aws s3 ls
+   42  aws s3api put-bucket-versioning   --bucket "$BUCKET_NAME"   --versioning-configuration Status=Enabled
+   43  aws s3api get-bucket-versioning   --bucket "$BUCKET_NAME"
+   44  aws s3api put-bucket-encryption   --bucket "$BUCKET_NAME"   --server-side-encryption-configuration '{
+    "Rules": [
+      {
+        "ApplyServerSideEncryptionByDefault": {
+          "SSEAlgorithm": "AES256"
+        }
+      }
+    ]
+  }'
+   45  aws sts get-caller-identity
+   46  {   "Version": "2012-10-17",;   "Statement": [;     {       "Effect": "Allow",;       "Action": [;         "s3:ListBucket",;         "s3:GetBucketVersioning";       ],;       "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME";     },;     {       "Effect": "Allow",;       "Action": [;         "s3:GetObject",;         "s3:PutObject",;         "s3:DeleteObject";       ],;       "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*";     };   ]; }; nano s3-terraform-policy.json
+   47  vi s3-terraform-policy.json
+   48  aws iam create-policy   --policy-name TerraformS3BackendPolicy   --policy-document file://s3-terraform-policy.json
+   49  aws iam attach-user-policy   --user-name tf-lab   --policy-arn YOUR_POLICY_ARN
+   50  aws iam attach-user-policy   --user-name tf-lab   --policy-arn arn:aws:iam::680406774513:policy/TerraformS3BackendPolicy
+   51  aws s3api get-bucket-versioning --bucket "$BUCKET_NAME"
+   52  aws s3api get-bucket-encryption --bucket "$BUCKET_NAME"
+   53  aws iam list-attached-user-policies   --user-name tf-lab
+   54  vi backend.tf
+   55  aws s3 ls s3://terraform-state-680406774513-ap-south-1/
+   56  terraform init
+   57  terraform providers
+   58  terraform fmt
+   59  terraform validate
+   60  terraform plan
+   61  terraform apply
